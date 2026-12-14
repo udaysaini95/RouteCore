@@ -20,4 +20,12 @@ const createStation = async (data) => {
     })
 
     logger.info("Station Created", { id: station.id, code: station.code });
+    // after creating station we also have to send to kafka
+
+    await adminProducer.publishStationCreated(station).catch((err) => {
+        logger.error("Failed to publish station created event", { error: err.message });
+    })
+    return station;
 }
+
+module.exports = { createStation };

@@ -15,7 +15,7 @@ const kafka = new Kafka({
 })
 
 // producer
-
+ 
 const producer = kafka.producer({
     allowAutoTopicCreation: true, // false in real production env
     transactionTimeout: 30000,
