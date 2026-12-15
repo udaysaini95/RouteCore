@@ -10,11 +10,23 @@ const userServiceProxy = createProxy('userService', config.SERVICES.USER_SERVICE
 
 // public route
 router.post('/users/auth/send-otp', userServiceProxy);
-router.post('/users/auth/verify-otp', userServiceProxy);
-router.post('/users/auth/login', endpointRateLimit(100, 900000), userServiceProxy) // 100 req per 15 min
+router.post('/useauthrs/auth/verify-otp', userServiceProxy);
+router.post('/users/login', endpointRateLimit(100, 900000), userServiceProxy) // 100 req per 15 min
+router.post('/users/auth/google-auth', endpointRateLimit(100, 900000), userServiceProxy) // 100 req per 15 min
+router.post('/users/auth/refresh', endpointRateLimit(100, 900000), userServiceProxy) // 100 req per 15 min
 
 // private route
 router.get('/users/user/get-profile', requireAuth, combinedRateLimit(), userServiceProxy);
+
+
+router.post('admins/stations/station', requireAuth, combinedRateLimit(), adminServiceProxy);
+router.post(
+  "admins/trains/train",
+  requireAuth,
+  combinedRateLimit(),
+  adminServiceProxy,
+);
+
 
 // health route
 router.get('/gateway/health', (req, res) => {

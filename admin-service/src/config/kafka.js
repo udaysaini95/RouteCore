@@ -15,7 +15,7 @@ const kafka = new Kafka({
 })
 
 // producer
- 
+
 const producer = kafka.producer({
     allowAutoTopicCreation: true, // false in real production env
     transactionTimeout: 30000,
@@ -29,7 +29,7 @@ const producer = kafka.producer({
 let isConnected = false;
 
 const connectProducer = async () => {
-    if (isConnected) {
+    if (!isConnected) {
         await producer.connect();
         isConnected = true;
         logger.info('Kafka Producer Connected');
@@ -43,6 +43,10 @@ const disconnectProducer = async () => {
         logger.info('Kafka Producer disconnected');
     }
 }
+
+// graceful shutdown
+process.on('SIGTERM', disconnectProducer);
+process.on('SIGINT', disconnectProducer);
 
 module.exports = { kafka, producer, connectProducer, disconnectProducer };
 
