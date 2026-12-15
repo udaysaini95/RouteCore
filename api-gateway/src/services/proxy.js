@@ -1,5 +1,5 @@
 const logger = require("../config/logger");
-const { ServiceUnavailableError } = require("../utils/error");
+const { ServiceUnavailableError, GatewayTimeoutError } = require("../utils/error");
 const axios = require("axios");
 const { config } = require("../config")
 
@@ -65,7 +65,8 @@ class CircuitBreaker {
 const circuitBreakers = {
   userService: new CircuitBreaker('user-service'),
   bookingService: new CircuitBreaker('booking-service'),
-  searchService: new CircuitBreaker('search-service')
+  searchService: new CircuitBreaker('search-service'),
+  adminService: new CircuitBreaker('admin-service'),
 }
 
 // 2 Forwarding request to down streamservices
@@ -158,7 +159,8 @@ async function forwardRequest(serviceUrl, path, method, data, headers, circuitBr
 
 // 3 proxy middleware factory
 
-function createProxy(serviceName, serviceUrl) {
+function createProxy(serviceName, serviceUrl, options = {}) {
+  const { pathPrefix = "/api/v1", useInternalKey = false } = options;
   const circuitBreaker = circuitBreakers[serviceName];
 
   if (!circuitBreaker) {
@@ -167,25 +169,21 @@ function createProxy(serviceName, serviceUrl) {
 
   return async (req, res, next) => {
     try {
+      const pathParts = req.path.split("/").filter(Boolean);
+      const targetPath = pathParts.slice(1).join("/");
+      const servicePath = `${pathPrefix}/${targetPath}`;
 
-      // extract path
-      // gateway: /api/users/auth/login -> service /auth/login
-      // gateway: /api/users/user/profile -> service /user/profile
-      logger.info(req.path);
-      const pathParts = req.path.split('/').filter(Boolean);
-      logger.info(pathParts);
-
-      // remove users (keep the rest)
-      // [users,auth,login] -> [auth/login]
-      const servicePath = '/api/v1/' + pathParts.slice(1).join('/');
-      logger.info(servicePath);
+      const forwardHeaders = { ...req.headers };
+      if (useInternalKey) {
+        forwardHeaders["x-internal-service-key"] = config.INTERNAL_SERVICE_KEY;
+      }
 
       const result = await forwardRequest(
         serviceUrl,
         servicePath + (req.url.includes("?") ? req.url.substring(req.url.indexOf("?")) : ""),
         req.method,
         req.body,
-        req.headers,
+        forwardHeaders,
         circuitBreaker
       );
 
@@ -196,19 +194,16 @@ function createProxy(serviceName, serviceUrl) {
         "host",
       ];
 
-
-
       Object.keys(result.headers).forEach((key) => {
         if (!excludeHeaders.includes(key.toLowerCase())) {
           res.setHeader(key, result.headers[key]);
         }
       });
       res.status(result.status).json(result.data);
-
     } catch (error) {
       next(error);
     }
-  }
+  };
 }
 
 function getCircuitBreakerStatus() {

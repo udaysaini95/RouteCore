@@ -35,10 +35,13 @@ const config = {
   OTP_RATE_MAX_PER_HOUR: Number(process.env.OTP_RATE_MAX_PER_HOUR) || 5,
   OTP_ATTEMPT_MAX: Number(process.env.OTP_ATTEMPT_MAX) || 3,
 
+  INTERNAL_SERVICE_KEY: process.env.INTERNAL_SERVICE_KEY,
+
   SERVICES: {
     USER_SERVICE_URL: process.env.USER_SERVICE_URL || "http://localhost:4001",
     BOOKING_SERVICE_URL:
       process.env.BOOKING_SERVICE_URL || "http://localhost:4002",
+    ADMIN_SERVICE_URL: process.env.ADMIN_SERVICE_URL || "http://localhost:4005",
   },
 
   CIRCUIT_BREAKER_THRESHOLD: Number(process.env.CIRCUIT_BREAKER_THRESHOLD || 5),

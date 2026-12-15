@@ -33,15 +33,19 @@ app.get("/health", (req, res) => {
   res.status(200).json({ message: "ok" });
 });
 
-app.use("/api/v1", internalAuth, stationRoutes);
-app.use("/api/v1", internalAuth, trainRoutes);
-app.use("/api/v1", internalAuth, scheduleRoutes);
+app.use("/stations", internalAuth, stationRoutes);
+app.use("/trains", internalAuth, trainRoutes);
+app.use("/schedule", internalAuth, scheduleRoutes);
 
 app.use(errorHandler);
 
 const startServer = async () => {
   try {
-    app.listen(config.PORT, () => {
+    app.listen(config.PORT, (err) => {
+      if (err) {
+        logger.error("Failed to Start Service", err);
+        process.exit(1);
+      }
       logger.info(
         `${config.SERVICE_NAME} is running on http://localhost:${config.PORT}`,
       );
