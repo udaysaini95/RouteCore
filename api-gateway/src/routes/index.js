@@ -30,6 +30,12 @@ router.post(
   combinedRateLimit(),
   adminServiceProxy,
 );
+router.post(
+  "/admins/routes/route",
+  requireAuth,
+  combinedRateLimit(),
+  adminServiceProxy,
+);
 
 
 // health route

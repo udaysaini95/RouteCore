@@ -83,7 +83,7 @@ model RouteStation {
   arrivalTime        String? // "06:00"
   departureTime      String? // "06:10" (null for last station)
   distanceFromOrigin Float   @default(0) // in km, for pricing calculation
-
+       
   route   Route   @relation(fields: [routeId], references: [id], onDelete: Cascade)
   station Station @relation(fields: [stationId], references: [id], onDelete: Cascade)
 
