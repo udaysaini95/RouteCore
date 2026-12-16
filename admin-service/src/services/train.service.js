@@ -104,28 +104,28 @@ const createRoute = async (data) => {
                 "Distance from origin cannot decrease along the route",
             );
         }
-
-        const route = await prisma.route.create({
-            data: {
-                trainId,
-                routeStations: {
-                    create: sortedStations.map((s) => ({
-                        stationId: s.stationId,
-                        sequenceNumber: s.sequenceNumber,
-                        arrivalTime: s.arrivalTime ?? null,
-                        departureTime: s.departureTime ?? null,
-                        distanceFromOrigin: s.distanceFromOrigin ?? 0,
-                    })),
-                },
-            },
-            include: {
-                routeStations: {
-                    orderBy: { sequenceNumber: "asc" },
-                    include: { station: true },
-                },
-            },
-        });
     }
+
+    const route = await prisma.route.create({
+        data: {
+            trainId,
+            routeStations: {
+                create: sortedStations.map((s) => ({
+                    stationId: s.stationId,
+                    sequenceNumber: s.sequenceNumber,
+                    arrivalTime: s.arrivalTime ?? null,
+                    departureTime: s.departureTime ?? null,
+                    distanceFromOrigin: s.distanceFromOrigin ?? 0,
+                })),
+            },
+        },
+        include: {
+            routeStations: {
+                orderBy: { sequenceNumber: "asc" },
+                include: { station: true },
+            },
+        },
+    });
 
     await AdminProducer.publishRouteCreated(route).catch((err) => {
         logger.error("Failed to publish route created event to kafka", {
