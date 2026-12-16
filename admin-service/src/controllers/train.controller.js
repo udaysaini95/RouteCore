@@ -41,5 +41,25 @@ exports.createRoute = asyncHandler(async (req,res) => {
     })
 })
 
+exports.getAllTrains = asyncHandler(async (req, res) => {
+  const trains = await trainService.getAllTrains();
+  return res.status(200).json({
+    success: true,
+    data: trains,
+  });
+});
+
+exports.getTrainById = asyncHandler(async (req, res) => {
+  const { trainId } = req.params;
+  if (!trainId) {
+    throw new BadRequestError("Train Id is missing");
+  }
+  const train = await trainService.getTrainById(trainId);
+  return res.status(200).json({
+    success: true,
+    data: train,
+  });
+});
+
 
 
