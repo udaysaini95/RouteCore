@@ -120,6 +120,11 @@ const createRoute = async (data) => {
             },
         },
         include: {
+            train: {
+                include: {
+                    seats: { orderBy: { seatNumber: "asc" } },
+                },
+            },
             routeStations: {
                 orderBy: { sequenceNumber: "asc" },
                 include: { station: true },

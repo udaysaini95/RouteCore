@@ -40,7 +40,8 @@ const config = {
   SERVICES: {
     USER_SERVICE_URL: process.env.USER_SERVICE_URL || "http://localhost:4001",
     BOOKING_SERVICE_URL:
-      process.env.BOOKING_SERVICE_URL || "http://localhost:4002",
+      process.env.BOOKING_SERVICE_URL || "http://localhost:4003",
+    SEARCH_SERVICE_URL: process.env.SEARCH_SERVICE_URL || "http://localhost:4002",
     ADMIN_SERVICE_URL: process.env.ADMIN_SERVICE_URL || "http://localhost:4005",
   },
 

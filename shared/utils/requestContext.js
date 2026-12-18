@@ -4,13 +4,21 @@ const crypto = require("crypto");
 const storage = new AsyncLocalStorage();
 
 /**
- * Attaches a per-request correlation ID to AsyncLocalStorage and response headers.
+ * Attaches a per-request ID / correlation ID to AsyncLocalStorage, req, and response headers.
  */
 function requestContextMiddleware(req, res, next) {
-  const correlationId =
-    req.headers["x-correlation-id"] || crypto.randomUUID();
-  res.setHeader("x-correlation-id", correlationId);
-  storage.run({ correlationId }, next);
+  const requestId =
+    req.headers["x-request-id"] ||
+    req.headers["x-correlation-id"] ||
+    crypto.randomUUID();
+  req.requestId = requestId;
+  res.setHeader("x-request-id", requestId);
+  res.setHeader("x-correlation-id", requestId);
+  storage.run({ requestId, correlationId: requestId }, next);
+}
+
+function getRequestId() {
+  return storage.getStore()?.requestId;
 }
 
 function getCorrelationId() {
@@ -18,15 +26,16 @@ function getCorrelationId() {
 }
 
 /**
- * Builds Kafka message headers carrying the active correlation ID if present.
+ * Builds Kafka message headers carrying the active correlation/request ID if present.
  */
 function kafkaHeaders() {
-  const correlationId = getCorrelationId();
-  return correlationId ? { "x-correlation-id": correlationId } : {};
+  const id = getRequestId() || getCorrelationId();
+  return id ? { "x-request-id": id, "x-correlation-id": id } : {};
 }
 
 module.exports = {
   requestContextMiddleware,
+  getRequestId,
   getCorrelationId,
   kafkaHeaders,
 };

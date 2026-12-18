@@ -7,6 +7,11 @@ const { config } = require('../config');
 const router = express.Router();
 
 const userServiceProxy = createProxy('userService', config.SERVICES.USER_SERVICE_URL);
+const searchServiceProxy = createProxy(
+  'searchService',
+  config.SERVICES.SEARCH_SERVICE_URL,
+  { pathPrefix: '' }
+);
 const adminServiceProxy = createProxy(
   'adminService',
   config.SERVICES.ADMIN_SERVICE_URL,
@@ -18,6 +23,12 @@ router.post('/users/auth/verify-otp', userServiceProxy);
 router.post('/users/auth/login', endpointRateLimit(100, 900000), userServiceProxy) // 100 req per 15 min
 router.post('/users/auth/google', endpointRateLimit(100, 900000), userServiceProxy) // 100 req per 15 min
 router.get('/users/auth/refresh', endpointRateLimit(100, 900000), userServiceProxy) // 100 req per 15 min
+
+// public search routes
+router.get('/search/trains', ipRateLimit(), searchServiceProxy);
+router.get('/search/autocomplete', ipRateLimit(), searchServiceProxy);
+router.get('/search/debug/stations', ipRateLimit(), searchServiceProxy);
+router.get('/search/debug/trains', ipRateLimit(), searchServiceProxy);
 
 // private route
 router.get('/users/user/get-profile', requireAuth, combinedRateLimit(), userServiceProxy);
@@ -31,7 +42,7 @@ router.post(
   adminServiceProxy,
 );
 router.post(
-  "/admins/routes/route",
+  "/admins/trains/route",
   requireAuth,
   combinedRateLimit(),
   adminServiceProxy,
